@@ -1,0 +1,85 @@
+.map {
+  --sea:#175253;
+  --ember:#c73323;
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse at 50% 40%,#fffbee 20%,#f8efd8 75%,#efdeb9);
+  color:#173b40;
+  font-variant-numeric:lining-nums;
+}
+.map::before {
+  content:'';
+  position:absolute;
+  inset:1.35cqw;
+  border:1px solid #a17a4259;
+  outline:1px solid #a17a4229;
+  outline-offset:.35cqw;
+  pointer-events:none;
+}
+.map header,.map footer {
+  position:absolute;
+  inset-inline:5.4cqw;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.map header {top:4cqw}
+.map small {
+  display:flex;
+  align-items:center;
+  gap:1cqw;
+  color:#865324;
+  font-weight:600;
+  font-size:1.18cqw;
+  text-transform:uppercase;
+  letter-spacing:.23em;
+}
+.map small:after {content:'';height:1px;width:4.6cqw;background:#a17a42a6}
+.map h1 {font-size:4.1cqw;letter-spacing:-.035em;line-height:1.1;font-weight:500}
+.map nav {display:flex;align-items:center;font-size:1.85cqw;font-weight:500}
+.map button {padding:.45cqw 1.2cqw}
+.map button:hover,.map button:focus-visible {color:var(--ember)}
+.map button:focus-visible {outline:1px solid #a17a427d;outline-offset:0;border-radius:.25cqw}
+.map #atlas {display:flex;align-items:center;gap:.67cqw}
+.map #atlas::before {
+  content:'';width:1.65cqw;height:1.65cqw;background:currentColor;
+  mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17' stroke='black' stroke-width='1.7' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+}
+.map #back {margin-left:1cqw}
+.map #back::before {content:'‹';margin-right:.6cqw}
+.map .drawing {position:absolute;top:10.8cqw;left:0;width:100%;color:var(--sea);overflow:visible}
+.map .ink {stroke-linecap:round;stroke-linejoin:round}
+.map .walk,.map .exit,.map .jump,.map .branch,.map .stem,.map .inlay {
+  stroke:currentColor;fill:none;stroke-width:6;
+}
+.map .inlay {stroke-width:1}
+.map .exit {stroke-width:4}
+.map .jump,.map .branch {stroke-width:3;stroke-dasharray:2 9;stroke:#699390}
+.map .stem {stroke-width:2}
+.map .player {color:var(--ember)}
+.map:not(.still) .pulse {animation:locate 2s ease-out infinite}
+@keyframes locate {from{transform:scale(.5);opacity:1}to{transform:scale(1.8);opacity:0}}
+@media (prefers-reduced-motion:reduce){.map .pulse{animation:none!important}}
+.map text {
+  text-anchor:middle;font:500 23px 'EB Garamond',Georgia,serif;
+  fill:#14383c;stroke:#fbf5e3;stroke-width:6;paint-order:stroke fill;
+}
+.map .landmark>circle,.map .stop>circle {fill:#fffae9;stroke:currentColor;stroke-width:2}
+.map .stop>circle {stroke-width:3}
+.map .stop:not(.known) {color:#73918c}
+.map .stop text {font-size:19px}
+.map text[aria-current] {fill:var(--ember);font-weight:600}
+.map .quay {fill:#e4e7d6;stroke:#71a39b;stroke-width:2}
+.map .street {fill:none;stroke:#fffbeb;stroke-width:35}
+.map .basin {fill:#acd6cd;stroke:#61a79d;stroke-width:2}
+.map .active>circle {stroke:#147268;stroke-width:4}
+.map .block {fill:#b1cabe;stroke:#68998f;stroke-width:1.5}
+.map footer {
+  bottom:4.2cqw;
+  padding-top:1.35cqw;
+  border-top:1px solid #a17a4266;
+  font-size:1.9cqw;
+}
+.map footer p {font-style:italic;display:flex;align-items:center;gap:1.1cqw}
+.map footer p::before {content:'';width:.64cqw;height:.64cqw;transform:rotate(45deg);background:#ad732f}
+.map-key {font-size:1.65cqw;color:#755023}

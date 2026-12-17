@@ -1,0 +1,38 @@
+#ui .sheet.pause {
+  overflow:hidden;
+  background:#000;
+  animation:none;
+}
+#ui .pause::before, #ui .pause::after {
+  content:'';
+  position:absolute;
+  inset-block:0;
+  pointer-events:none;
+}
+#ui .pause::before {
+  left:-4cqw;
+  bottom:auto;
+  width:40cqw;
+}
+#ui .pause::after {
+  right:0;
+  width:32cqw;
+  background:
+    url('/scene/nell.webp') 3.6cqw 14.3cqw / 24cqw auto no-repeat,
+    url('/scene/parapet.webp') 1cqw 35.5cqw / 34cqw auto no-repeat;
+}
+#ui .pause h1 {
+  max-width:39cqw;
+  text-wrap:balance;
+  line-height:1;
+  position:relative;
+}
+#ui .pause h1::after {
+  content:'';
+  display:block;
+  margin:1.4cqw auto 0;
+  width:14cqw;
+  height:1px;
+  background:linear-gradient(90deg,transparent,#edaf52,transparent);
+}
+#ui .pause button {font-size:2.35cqw}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+artifacts/
+test-results/
+.vite/
+*.blend1
+.vercel/
+.env
+.env.*
+docs/agent-handoff.md
+sources/*
+!sources/sunday-bell.png
+!sources/sunday-ride.png

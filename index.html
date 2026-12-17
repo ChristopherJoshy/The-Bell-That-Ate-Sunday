@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07181c">
+  <title>The Bell That Ate Sunday</title>
+  <link rel="icon" href="/scene/bell.webp">
+  <style>
+    html,body {margin:0; background:#06161b; color:#f7ddac; height:100%; overflow:hidden}
+    #unsupported {height:100%;display:grid;place-content:center;text-align:center;
+      background:linear-gradient(#06161b15,#06161bbf 47%,#06161b 78%),url('/art/bell/2.webp') 72% 0/auto 60% no-repeat}
+    #unsupported p{font:24px/1.3 Georgia,serif;width:min(320px,82vw);margin:28vh 0 0; text-shadow:0 1px 7px #041218}
+    /* The recovery screen must work even when the game's stylesheet cannot load. */
+    #startup-error:not([hidden]) {
+      position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;
+      text-align:center;background:#000;color:#ffdf9f;font-family:Georgia,serif;cursor:auto
+    }
+    /* Centre the shaft (48.2% across Pip's artwork) in a recessed brass socket.
+       Both views use the same square so the pivot stays inside the bell at any size. */
+    #startup-error::before,#ui .pause::before {
+      content:"";aspect-ratio:1;
+      background:
+        radial-gradient(ellipse 3.25% 1.65% at 50% 21%,#2a1306 45%,#93551e 67%,#291809 80%,transparent 94%),
+        radial-gradient(ellipse 6.7% 4.8% at 50% 21%,#0a0403df,transparent 100%),
+        url('./sources/sunday-ride.png') 57% bottom / 79% auto no-repeat,
+        url('./sources/sunday-bell.png') center -32% / 100% auto no-repeat;
+    }
+    #startup-error::before {flex:none;width:min(48vh,90vw)}
+    #startup-error h1 {margin:.38em 0 .32em;font:normal clamp(32px,6.3vh,62px)/1.15 Georgia,serif;letter-spacing:-.035em}
+    #startup-error p {max-width:min(38ch,88vw);margin:0;color:#f4e5cb;font:clamp(17px,2.45vh,25px)/1.55 Georgia,serif;text-wrap:balance}
+    #startup-error button {
+      margin:1.3em 0 2em;padding:.48em 1.38em;cursor:pointer;font:clamp(19px,2.8vh,28px)/1.3 Georgia,serif;
+      border:1px solid #e9b667;background:#170f08;color:#ffe3a7;border-radius:2px;
+    }
+    #startup-error button:is(:hover,:focus-visible) {color:#fff5dc;background:#432514;outline:1px solid #fff1c6;outline-offset:4px}
+  </style>
+</head>
+<body>
+  <main id="stage" aria-label="The Bell That Ate Sunday"></main>
+  <main id="startup-error" hidden aria-labelledby="startup-heading">
+    <h1 id="startup-heading">The clock stopped.</h1>
+    <p>The game couldn’t load. Check your connection, then try again.</p>
+    <button type="button">Try again</button>
+  </main>
+  <noscript>Enable JavaScript to play The Bell That Ate Sunday.</noscript>
+  <script type="module" src="/src/boot.ts"></script>
+</body>
+</html>

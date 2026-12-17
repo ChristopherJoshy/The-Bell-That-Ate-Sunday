@@ -1,0 +1,83 @@
+.fountain-lock {
+  position:absolute;inset:0;display:grid;justify-items:center;align-content:center;
+  text-align:center;color:#ffebbf;line-height:1.1;font-size:1.9cqw;
+  background:radial-gradient(ellipse,#16373ff5,#06171eee 60%,#050f17e6);
+  backdrop-filter:blur(.45cqw);text-shadow:0 .14em .25em #00111d;
+}
+.fountain-lock::before,.fountain-lock::after {
+  content:'';position:absolute;top:0;height:85%;width:15%;pointer-events:none;
+  background:url('/scene/swallow.webp') center -2cqw/10cqw auto no-repeat;
+  mask-image:linear-gradient(to bottom,#000 0,transparent 16cqw);opacity:.62;
+}
+.fountain-lock::before{left:0}
+.fountain-lock::after{right:0;transform:scaleX(-1)}
+.lock-origin{
+  font-size:1.36cqw;text-transform:uppercase;letter-spacing:.24em;color:#eeb971;
+  display:flex;align-items:center;gap:1.5cqw;
+}
+.lock-origin::before,.lock-origin::after{
+  content:'';width:8cqw;height:1px;background:linear-gradient(90deg,transparent,#f2c275);
+}
+.lock-origin::after{transform:scaleX(-1)}
+.fountain-lock h1 {font-size:4.3cqw;margin:.72cqw 0 .8cqw;letter-spacing:-.025em}
+.fountain-lock p {font-size:1.97cqw}
+.fountain-lock [role=status]{color:#b3eadd;font-style:italic;min-height:2.4cqw}
+.instruments {
+  display:flex;gap:3cqw;padding:3.1cqw 0;align-items:center;isolation:isolate;position:relative;
+  height:23.8cqw;
+}
+.instruments::before {
+  content:'';position:absolute;inset:49% -4cqw auto;height:.7cqw;z-index:-1;border-radius:50%;
+  background:linear-gradient(#684326,#ba8a4c,#45341a);box-shadow:0 .28cqw .5cqw #0008;
+}
+.instruments button{
+  width:16cqw;aspect-ratio:1;position:relative;border-radius:50%;outline-offset:.75cqw;
+  --glow:#c98032; color:#ffd587;transition:color .18s,filter .21s,transform .22s;
+  filter:drop-shadow(0 .45cqw .4cqw #000b);
+}
+.instruments button:hover,.instruments button:focus-visible {
+  transform:translateY(-.3cqw);filter:drop-shadow(0 .2cqw .8cqw #ffc45b80);
+}
+.instruments button:active {transform:scale(.955)}
+.instruments button.lit {color:#bcfff2;--glow:#65eccf;filter:drop-shadow(0 0 1.2cqw #78f8dd7a)}
+.instruments button:focus {outline:.12cqw solid #ffe1a3}
+.instruments button::before{
+  content:'';position:absolute;inset:-.7cqw;z-index:-1;
+  background:center/contain no-repeat url('/scene/gear.webp');filter:brightness(.78);
+  transform:rotate(var(--turn, 0deg));transition:transform .38s ease-out;
+}
+.instruments .dial svg {
+  display:block;width:87%;margin:auto;border-radius:50%;
+  background:radial-gradient(circle,#284048 0%,#10252b 65%,#020f16 70%);
+  box-shadow:0 0 0 .25cqw #422512,0 0 0 .39cqw #c79148,inset 0 0 1.9cqw #000;
+  outline:1px solid var(--glow);outline-offset:-.45cqw;
+}
+.needle {transform-origin:50% 50%;transform:rotate(var(--turn));transition:transform .35s cubic-bezier(.23,.96,.41,1.21)}
+.instruments .note {
+  font-size:1.8cqw;display:flex;flex-direction:column;justify-content:end;align-items:center;padding-bottom:1.85cqw;
+  background:radial-gradient(circle,#683c1e,#12252b 54%,#020f16 70%);background-clip:content-box;
+}
+.instruments button.note::before{
+  inset:0;border:.16cqw solid var(--glow);border-radius:50%;
+  background:radial-gradient(circle,#4c3324,#14262d 61%,#020e1a 69%);
+  outline:1px solid #bf8c51;outline-offset:-.6cqw;
+}
+.instruments .note img{
+  position:absolute;top:-.7cqw;height:12.2cqw;transform-origin:50% 7%;
+  transition:transform .34s ease-out,filter .23s;
+}
+.instruments .note:nth-child(2) img{height:11cqw;top:.1cqw}
+.instruments .note:nth-child(3) img{height:9.7cqw;top:1cqw}
+.instruments .note.lit img {transform:rotate(10deg);filter:drop-shadow(0 .3cqw .88cqw #ffe899) brightness(1.25)}
+.lock-progress,.lock-controls{display:flex;gap:1.36cqw;align-items:center}
+.lock-progress {margin:.5cqw 0 1.55cqw}
+.lock-progress i{width:.96cqw;aspect-ratio:1;border:.11cqw solid #b79766;transform:rotate(45deg)}
+.lock-progress .lit {background:#93f6de;border-color:#c0fcff;box-shadow:0 0 .7cqw #55eddccc}
+.lock-controls {margin-top:2.2cqw;gap:3.7cqw;color:#f3ce90}
+.lock-controls button:hover,.lock-controls button:focus {color:#fff9d6}
+.lock-controls button:focus {outline:1px solid #e1bc76;outline-offset:.28cqw}
+.lock-controls button{padding:.3cqw .65cqw}
+.fountain-lock.still *,.fountain-lock.still *::before {transition:none}
+@media (prefers-reduced-motion:reduce) {
+  .fountain-lock *,.fountain-lock *::before {transition:none}
+}

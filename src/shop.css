@@ -1,0 +1,172 @@
+.shop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  text-align: center;
+  color: #ffe5ad;
+  background: #172527;
+  font: 400 2cqw/1.12 'EB Garamond', Georgia, serif;
+}
+
+/* Frame just the sunlit workshop window from the concept painting. */
+.shop::before, .shop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.shop::before {
+  z-index: -1;
+  background: url('/art/bell/6.webp') -91cqw 0 / 245% auto no-repeat;
+  filter: blur(.27cqw);
+}
+.shop::after {
+  z-index: -1;
+  background:
+    linear-gradient(to right, transparent 26%, #07192269 47%, #071d22ed 81%),
+    linear-gradient(#120d0ae6, #2d1107a1 16%, transparent 35%, #3b1b0c2e 64%, #170f08c7 95%),
+    radial-gradient(ellipse at 25% 50%, transparent 22%, #150f07b8 72%);
+}
+.shop img { pointer-events: none; user-select: none; }
+.shop .shop-owl {
+  position: absolute;
+  width: 42cqw;
+  height: 48cqw;
+  object-fit: contain;
+  object-position: center top;
+  left: 5cqw;
+  top: 12cqw;
+  transform: scaleX(-1);
+  filter: drop-shadow(.45cqw .6cqw .72cqw #210d0599);
+  mask-image: linear-gradient(black 63%, transparent 95%);
+}
+.shop .shop-quote {
+  position: absolute;
+  width: 41cqw;
+  top: 3.1cqw;
+  left: 5.5cqw;
+  margin: 0;
+  color: #fff2cd;
+  font: italic 400 2.5cqw/1.13 'EB Garamond', Georgia, serif;
+  text-wrap: balance;
+  text-shadow: 0 .13cqw .33cqw #2f160e, 0 0 .7cqw #24120a;
+}
+.shop .shop-case {
+  position: absolute;
+  top: 50%;
+  right: 2.9cqw;
+  width: 45cqw;
+  aspect-ratio: 480 / 540;
+  transform: translateY(-50%);
+  filter: drop-shadow(.1cqw .9cqw .8cqw #060c0da8);
+}
+.shop .shop-case::before {
+  content: '';
+  position: absolute;
+  inset: 5.75% 2.1% 5.6%;
+  border-radius: 15% 15% 8% 8% / 10% 10% 7% 7%;
+  background:
+    repeating-linear-gradient(46deg, #ebfdff04 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 30% 28%, #1a4648, transparent 65%),
+    linear-gradient(135deg,#071d23, #092c33 63%, #051b23);
+  box-shadow: inset 0 0 3cqw #011619;
+}
+.shop .shop-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 .14cqw .08cqw #1b0d0390);
+}
+.shop .shop-stock {
+  position: absolute;
+  inset: 13.2% 6.6% 21%;
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  grid-template-rows: repeat(2,minmax(0,1fr));
+  gap: 1.18cqw .9cqw;
+}
+.shop button {
+  appearance: none;
+  position: relative;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-shadow: 0 .11cqw .15cqw #010f13;
+}
+.shop .shop-stock button {
+  display: grid;
+  place-items: center;
+  grid-template-rows: minmax(0,1fr) 3.25cqw;
+  border-radius: 1.08cqw;
+  border: max(1px,.09cqw) solid #ae8d55;
+  background: radial-gradient(ellipse at 50% 37%, #22606075, #051c24b0 72%);
+  box-shadow: inset 0 0 .32cqw #08121c;
+}
+.shop .shop-stock button > img {
+  width: 89%;
+  height: 90%;
+  object-fit: contain;
+  filter: drop-shadow(0 .28cqw .21cqw #050e10a6);
+}
+.shop .shop-stock span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .48cqw;
+  height: 100%;
+  width: 93%;
+  box-sizing: border-box;
+  border-top: max(1px,.08cqw) solid #b49057b8;
+  font-size: 2.2cqw;
+  font-variant-numeric: lining-nums;
+}
+.shop .shop-stock span img { width: 1.76cqw; height: 1.76cqw; object-fit: contain; }
+.shop .shop-stock button[aria-disabled=true] span { color: #cebda4; }
+.shop .shop-stock .sold > img { opacity: .48; filter: grayscale(.7); }
+.shop .shop-stock button:is(.chosen,:hover,:focus-visible) {
+  color: #fff3c3;
+  border-color: #fff0af;
+  background: radial-gradient(ellipse at 50% 37%, #c29d5a5c, #113d3b 79%);
+  box-shadow: inset 0 0 .6cqw #ffdb77b0, 0 0 .19cqw .11cqw #fff0a6, 0 0 .94cqw #ffb42dcc;
+}
+.shop .shop-stock button:focus-visible, .shop button[data-back]:focus-visible {
+  outline: .15cqw solid #fff0c6;
+  outline-offset: .27cqw;
+}
+.shop .shop-description {
+  position: absolute;
+  inset: 81% 5% auto;
+  font-size: 1.75cqw;
+  color: #ebebd4;
+}
+.shop .shop-description strong {
+  display: block;
+  margin: 0 0 .13cqw;
+  font-size: 2.2cqw;
+  font-weight: 500;
+  color: #ffda8b;
+}
+.shop button[data-back], .shop .shop-purse {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  bottom: 3.5cqw;
+  height: 4cqw;
+  gap: .7cqw;
+  color: #ffedbd;
+  font-size: 2.35cqw;
+  text-shadow: 0 .1cqw .23cqw #1b0906, 0 0 .55cqw #180902;
+}
+.shop button[data-back] { left: 4.4cqw; padding: 0 .6cqw; }
+.shop button[data-back]:hover { color: #fff; }
+.shop .shop-purse { right: 53cqw; font-variant-numeric: lining-nums; }
+.shop .shop-purse img { width: 2.55cqw; height: 2.55cqw; object-fit: contain; }
