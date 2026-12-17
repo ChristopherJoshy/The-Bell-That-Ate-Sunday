@@ -1,14 +1,16 @@
 import type {Input} from './input'
 import type {Save} from './save'
+import {marketId} from './district'
 
 export function travelTip(data:Save, input:Input) {
   const jump=input.code('jump'), use=input.code('use')
   const dash=input.code('dash'), echo=input.code('echo')
   const strike=input.code('attack')
-  if(data.street)return (input.usingPad?'Left stick':'Arrow keys')+' to explore. Visit the owl and the fountain. '+use+' to interact.'
+  if(data.street)return data.room===marketId?'Press '+use+' near the owl’s clock awning to trade gears.':
+    (input.usingPad?'Left stick':'Arrow keys')+' to explore. Press '+use+' by the fountain or walk across a bridge.'
   switch(data.room) {
     case 0: return (input.usingPad?'Left stick':input.code('left')+' / '+input.code('right'))+' to move. Hold '+jump+' to jump higher.'
-    case 1: return 'Press '+use+' beside the owl to trade your gears.'
+    case 1: return 'Cross the roofs to the High Aqueduct. The ladder leads down to Lantern Market.'
     case 2: return 'Press '+dash+' at the top of a jump to cross a wide gap.'
     case 3: return 'Hold toward a ledge to pull yourself up.'
     case 4: return 'Stand on a plate for three beats. Press '+echo+' and run to the other.'

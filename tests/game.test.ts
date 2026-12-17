@@ -4,9 +4,10 @@ import type { Action, Input } from '../src/input'
 import { rooms } from '../src/rooms'
 import { fresh } from '../src/save'
 import { Sound } from '../src/sound'
+import {bridgeEdge, bridgeExit, district, districtNames, marketId, post, walkable, type StreetPosition} from '../src/district'
 
-async function setup(room: number, x = 2.5, bought: number[] = [], defeated: string[] = []) {
-  const data = { ...fresh(), room, x, bought, defeated }
+async function setup(room: number, x = 2.5, bought: number[] = [], defeated: string[] = [], street?:StreetPosition) {
+  const data = { ...fresh(), room, x, bought, defeated, street }
   const game = await Game.create(data, new Sound())
   onTestFinished(() => game.dispose())
   function tick(count = 1, ...held: Action[]) {
@@ -113,17 +114,86 @@ it('uses remapped prompts, optional doors and both secret exits', async () => {
   }
 })
 
-it('emits note, merchant and ending events from the three interactions', async () => {
+it('emits a note and ending at the story landmarks', async () => {
   const row = await setup(0, 7.5)
   row.tick(1, 'use')
   expect(row.game.event).toEqual({ type: 'note', text: rooms[0].notes[0][2] })
-  const shop = await setup(1, 8)
-  shop.tick(1, 'use')
-  expect(shop.game.event?.type).toBe('shop')
   const garden = await setup(7, 14)
   garden.tick(1, 'use')
   expect(garden.game.event?.type).toBe('ending')
   expect(garden.data.ended).toBe(true)
+})
+
+const towns=Object.keys(districtNames).map(Number)
+function inTown(id:number,x:number,z=11){
+  return setup(id,2.85,[],[],{x,z,heading:0})
+}
+
+it('has one merchant, one market and no rooftop shop', async () => {
+  const names=[...rooms.map(room=>room.name),...Object.values(districtNames)]
+  expect(new Set(names).size).toBe(names.length)
+  expect(names.filter(name=>/market|bazaar/i.test(name))).toEqual(['Lantern Market'])
+  for (const id of towns) {
+    const {game,tick}=await inTown(id,7.5)
+    tick(1,'use')
+    if(id===marketId){
+      expect(game.event).toEqual({type:'shop',text:'Lantern Market'})
+      expect(game.prompt).toContain('F · Trade')
+    }else{
+      expect(game.town?.owl).toBeUndefined()
+      expect(game.town?.blocks.some(b=>b.kind==='stall')).toBe(false)
+      expect(game.event).toBeNull()
+    }
+  }
+  const roof=await setup(marketId,8)
+  roof.tick(1,'use')
+  expect(roof.game.event).toBeNull()
+  expect(roof.game.prompt).not.toMatch(/shop|trade/i)
+})
+
+it.each(towns)('walks both bridges in district %i and only exits offscreen', async id=>{
+  const town=district(id)
+  for(const sign of [-1,1]){
+    const edge=sign<0?0:town.width
+    const dir=sign<0?'left':'right'
+    const {game,data,tick}=await inTown(id,edge-sign)
+    const progress=()=>sign*(data.street!.x-edge)
+    tick(1,'use')
+    expect(game.event).toBeNull()
+    tick(32,dir)
+    expect(progress()).toBeGreaterThan(1)
+    tick(60,'up')
+    expect(data.street!.z).toBeGreaterThanOrEqual(9.6)
+    tick(70,'down')
+    expect(data.street!.z).toBeLessThanOrEqual(12.4)
+    tick(32,sign<0?'right':'left')
+    expect(progress()).toBeLessThan(0)
+    for(let i=0;i<125 && !game.event;i++){
+      if(progress()>bridgeEdge)tick()
+      else tick(1,dir)
+      if(progress()<bridgeExit)expect(game.event).toBeNull()
+    }
+    expect(progress()).toBeGreaterThanOrEqual(bridgeExit)
+    expect(game.event).toEqual({type:'stairs'})
+    expect(data.hp).toBe(5)
+    for(const z of [9.6,12.4])expect(walkable(town,edge+sign*3,z)).toBe(true)
+    for(const z of [9.59,12.41])expect(walkable(town,edge+sign*3,z)).toBe(false)
+  }
+})
+
+it('restores old positions near newly solid props and preserves bridge saves',async()=>{
+  const town=district(marketId)
+  for(const {x,z} of [town.owl!,post]){
+    expect(walkable(town,x,z)).toBe(false)
+    const {data,tick}=await inTown(marketId,x,z)
+    expect(walkable(town,x,data.street!.z)).toBe(true)
+    tick(90,'up')
+    expect(data.street!.z).toBeGreaterThan(z)
+  }
+  const bridge=await inTown(marketId,-2.4)
+  bridge.tick(30)
+  expect(bridge.data.street?.x).toBe(-2.4)
+  expect(bridge.game.event).toBeNull()
 })
 
 it.each(['left', 'right'] as const)('keeps the roof under Pip until the scarf clears the %s edge', async dir => {

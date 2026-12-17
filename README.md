@@ -6,17 +6,18 @@ Seven birthdays later, a swallow brings Pip a letter, still warm and dusted with
 
 ![Pip faces a clockwork crow on the High Aqueduct as a tram passes the clocktower at sunset.](docs/high-aqueduct.webp)
 
-A desktop browser adventure about finding a missing day. Follow Nell’s letters through ten side-scrolling rooms, take the stairs down to four overhead districts, and make three seconds count.
+A desktop browser adventure about finding a missing day. Follow Nell’s letters through ten side-scrolling rooms, climb down to four overhead districts, and make three seconds count.
 
 ## Your first journey
 
 - **Follow the post.** Head right from Belfry Row. Press **E** beside a red mailbox to read Nell’s next clue.
 - **Read Nell’s map.** Press **M** to find Pip’s red marker. Dotted arcs show jumps between roofs. Choose **World map** to see how rooms and districts connect, then **Area map** for a closer look. Press **M** again to close the map.
-- **Visit the owl.** Your first arrival at Lantern Market takes you straight into **Lantern Bazaar**. Trade gears under the clock awning. Press **E** at either bridge to return to the roofs. In rooms with a district, look for stairs near the start and press **E** to descend again.
+- **Visit the owl.** The first trip east from Belfry Row takes you straight into **Lantern Market**, the city’s only market. Walk right to the owl’s stall before the fountain and press **E** to trade gears.
+- **Cross a bridge.** Walk all the way across either bridge to reach the first rooftop above that district. From the market, both lead to **Lantern Roofs**. Press **E** at the ladder to climb back down.
 - **Wake the four fountains.** Set linked clocks to midnight or repeat a bell melody. Once two fountains are awake, you can travel between them.
 - **Borrow three seconds.** Press **K** to replay your last three seconds as an echo. It can hold a pressure plate or repeat a strike while you move on.
 
-![Pip between the owl’s striped stall and the brass-ringed fountain in Lantern Bazaar.](docs/lantern-bazaar.webp)
+![Pip between the owl’s striped stall and the brass-ringed fountain in Lantern Market.](docs/lantern-bazaar.webp)
 
 ## Play locally
 
@@ -42,7 +43,7 @@ Progress stays in the browser profile that created it. Use the same address and 
 | Dash | Left Shift | B |
 | Strike | J | X |
 | Call an echo | K | Y |
-| Read, trade, use stairs or wake a fountain | E | RB |
+| Read, trade, descend a ladder or wake a fountain | E | RB |
 | Open or close Nell’s map | M | Back / View |
 | Pause or save and quit | Esc | Start / Menu |
 
@@ -69,9 +70,9 @@ Run `npm test` for the simulation tests and `npm run build` for TypeScript check
 | Command | What it checks |
 | --- | --- |
 | `node tools/districts.mjs` | District lighting with motion on and off, plus 1080p scene captures |
-| `node tools/travel.mjs` | Walk to two fountains, unlock both, travel, reload and verify the map and return trip |
+| `node tools/travel.mjs` | Cross both bridges, descend ladders, unlock two fountains, travel, reload and verify the map and return trip |
 | `node tools/puzzles.mjs` | Clock and melody puzzles, hints, reset, pause art and startup recovery |
-| `node tools/journey.mjs` | Story route and Continue. Add `--film` to export a recording with game audio. |
+| `node tools/journey.mjs` | Story route, Heart Bell purchase in Lantern Market, left bridge crossing and Continue. Add `--film` to export a recording with game audio. |
 | `node tools/mantle.mjs` | Ledge poses and parallax travel |
 | `node tools/lightcheck.mjs` | Cast shadows and local lighting on matched frames |
 | `node tools/screens.mjs` | Menus, area and world maps, gamepad input and the mobile notice |

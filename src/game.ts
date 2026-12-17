@@ -2,7 +2,7 @@ import { Enemy } from './encounter'
 import type { Input } from './input'
 import { createMotor } from './motor'
 import { stepDistance } from './pip'
-import { district, districtNames, stairs, walk, type District } from './district'
+import { bridgeExit, district, districtNames, onDeck, post, stairs, walk, walkable, type District } from './district'
 import { rooms, type Room } from './rooms'
 import type { Save } from './save'
 import type { Sound } from './sound'
@@ -62,7 +62,10 @@ export class Game {
     if (!data.seen.includes(data.room)) data.seen.push(data.room)
     this.checkpoint = { x: player.x, y: player.y }
     this.history = Array(replayTicks).fill(this.frame())
-    if(data.street)this.town=district(data.room)
+    if(data.street){
+      this.town=district(data.room)
+      if(!walkable(this.town,data.street.x,data.street.z))data.street.z=11
+    }
     this.enemies = this.town?[]:room.crows.map(([x, y], i) => new Enemy('crow', x, y, data.memory[this.id(i)]))
     if (room.scene === 'boss') this.enemies.push(new Enemy('warden', 15, 0))
     this.enemies.forEach((enemy, i) => {
@@ -169,19 +172,19 @@ export class Game {
     const {x,z}=pos
     const near=(u:number,v:number,r:number)=>Math.hypot(x-u,z-v)<r
     const use=input.take('use')
-    this.tip='Find the fountain, or take either bridge to the rooftops.'
+    this.tip='Walk across either bridge to reach '+this.room.name+'.'
     this.prompt=''
     const key=input.code('use')+' · '
-    if(near(0,11,2.2)||near(32,11,2.2)){
-      this.prompt=key+'Climb to '+this.room.name
-      if(use)this.event={type:'stairs'}
+    if(onDeck(town,z)&&(x<2.2||x>town.width-2.2)){
+      this.prompt=x<2.2?'← '+this.room.name:this.room.name+' →'
+      if(x<=-bridgeExit||x>=town.width+bridgeExit)this.event={type:'stairs'}
     }else if(near(16,11,3.95)){
       this.prompt=key+(this.data.fountains?.includes(town.id)?'Travel by fountain':'Wake the fountain')
       if(use)this.event={type:'fountain'}
-    }else if(near(7.5,8.8,2.3)){
+    }else if(town.owl&&near(town.owl.x,town.owl.z,2.35)){
       this.prompt=key+'Trade with the owl'
       if(use)this.event={type:'shop',text:town.name}
-    }else if(near(26,7,1.8)){
+    }else if(near(post.x,post.z,1.8)){
       this.prompt=key+'Read the post'
       if(use)this.event={type:'note',text:town.id===0?'The tower keeps swallowing Sundays. Wake two fountains to travel between them. — Nell':
         town.id===1?'Two floor plates guard the aqueduct. Leave an echo on one. Run to the other. — Nell':
@@ -283,7 +286,7 @@ export class Game {
     const use = input.take('use')
     const { x, y } = this.player
     const near = (px: number, py = 0) => Math.abs(px - x) < 1.5 && Math.abs(py - y) < 1.15
-    const { door, owl, nell, notes } = this.room
+    const { door, nell, notes } = this.room
     const note = notes.find(([nx, ny]) => near(nx, ny))
     const key = input.code('use') + ' · '
     if (note) {
@@ -295,9 +298,6 @@ export class Game {
     } else if (door && near(door[0], door[1])) {
       this.prompt = key + 'Enter ' + rooms[door[2]].name
       if (use) this.event = { type: 'room', room: door[2], x: 2.5 }
-    } else if (owl !== undefined && near(owl)) {
-      this.prompt = key + 'Visit shop'
-      if (use) this.event = { type: 'shop', text: 'Lantern Market' }
     } else if (nell !== undefined && near(nell)) {
       this.prompt = key + 'Talk to Nell'
       if (use) {

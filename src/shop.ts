@@ -1,5 +1,6 @@
 import type { Save } from './save'
 import type { Sound } from './sound'
+import { districtNames, marketId } from './district'
 import './shop.css'
 
 const stock = [
@@ -35,7 +36,7 @@ const frame = `<svg class="shop-frame" viewBox="0 0 480 540" aria-hidden="true">
 export function mountShop(parent: HTMLElement, data: Save, audio: Sound, onPurchase: () => void, close: () => void): void {
   const shop = document.createElement('section')
   shop.className = 'shop'
-  shop.setAttribute('aria-label', 'Lantern Market')
+  shop.setAttribute('aria-label', districtNames[marketId])
   shop.innerHTML = `
     <img class="shop-owl" src="/scene/owl.webp" alt="" draggable="false">
     <p class="shop-quote" role="status">“Pip! You’re just in time. Give or take a day.”</p>

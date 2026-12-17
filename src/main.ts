@@ -7,7 +7,7 @@ import {Sound} from './sound'
 import {mountSettings,preferences} from './settings'
 import {mountShop} from './shop'
 import {mountMap} from './map'
-import {arrive,districtNames,stairs} from './district'
+import {arrive,districtNames,marketId,stairs} from './district'
 import {mountPuzzle} from './puzzles'
 import {midnight,travelTip} from './midnight'
 import type {Game} from './game'
@@ -261,7 +261,7 @@ function event(){
   if(e.type==='room'){
     store()
     const s=structuredClone(g.data);s.room=e.room;s.x=e.x
-    if(e.room===1&&!s.seen.includes(1))s.street=arrive()
+    if(e.room===marketId&&!s.seen.includes(marketId))s.street=arrive()
     void begin(s)
     return
   }

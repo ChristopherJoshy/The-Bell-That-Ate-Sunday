@@ -155,15 +155,27 @@ export function town(scene:T.Scene,district:District) {
       shader.fragmentShader='varying vec3 townP;uniform vec2 walker;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
         #include <color_fragment>
         vec3 offset=townP-vec3(walker.x,.82,walker.y);
+        vec2 quay=abs(townP.xz-vec2(${(w/2).toFixed(1)},${(d/2).toFixed(1)}));
+        float bridgeX=quay.x-${(w/2).toFixed(1)};
         if(offset.z>.31 && townP.y>.15) {
           vec3 projected=mat3(viewMatrix)*offset;
-          float cut=smoothstep(.85,1.39,length(projected.xy));
+          // Limit the cutaway on the low railing to Pip's actual silhouette.
+          float cut=bridgeX>-.32&&quay.y<2.65
+            ? smoothstep(.5,.75,length(projected.xy*vec2(1.25,.81)))
+            : smoothstep(.85,1.39,length(projected.xy));
           if(cut<fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.0058388))))) discard;
         }
         vec3 rough=floor(townP*37.);
         float fleck=fract(52.982*fract(dot(rough,vec3(.06711,.0058388,.0223))));
         float body=sin(4.*townP.x+townP.z*8.+townP.y*5.);
         diffuseColor.rgb*=.86+.14*fleck+.067*body;
+        if(bridgeX>0. && abs(townP.y)<.04) {
+          float seam=abs(mod(bridgeX+2.,4.)-2.);
+          float pool=1.-smoothstep(.13,1.48,length(vec2(seam,quay.y-2.1)));
+          float grain=sin(bridgeX*141.+sin(townP.z*4.+bridgeX*14.)+body);
+          diffuseColor.rgb*=.95+.052*grain;
+          diffuseColor.rgb+=vec3(.56,.215,.047)*pool*pool;
+        }
       `)
     }
   }
@@ -241,8 +253,8 @@ export function town(scene:T.Scene,district:District) {
   }
 
   function stall(x:number,z:number,w:number,d:number,index:number){
-    const clockmaker=x===7.5
-    const colors=clockmaker?[night?0x345092:garden?0xab394b:0x9d2434,ivory]:
+    const clockmaker=district.owl?.x===x
+    const colors=clockmaker?[0x9d2434,ivory]:
       x===24.5?[0x125855,0x21877c]:z<6?(x<16?[0xd78228,ivory]:[0x35508a,0x607bc5]):
       x<16?[0x623465,0x984c87]:[0xcc5c32,ivory]
     const h=clockmaker?2.26:x===24.5?2.07:2.15+(index%3)*.14
@@ -252,19 +264,20 @@ export function town(scene:T.Scene,district:District) {
       post(u,h-.17,v,.19,.13,gold)
       add('bulb',u,h-.4,v,.21,.34,.21,amber)
     }
-    box(x,.4,z,w,.8,d,oak)
-    for(let i=0;i<10;i++)box(x-w*.45+w*i/10,.41,z,w*.098,.77,d+.024,i%2?honey:0x8b492d)
-    for(const y of [.15,.83])box(x,y,z,w+.13,.115,d+.13,0x532c23)
-    box(x,.904,z,w+.07,.055,d+.07,honey)
+    box(x,.4,z,w-.08,.8,d-.11,oak)
+    for(let i=0;i<10;i++)box(x-w*.45+w*i/10,.41,z,w*.098,.77,d-.025,i%2?honey:0x8b492d)
+    for(const y of [.15,.83])box(x,y,z,w,.115,d,0x532c23)
+    box(x,.904,z,w-.02,.055,d-.02,honey)
     // Pitched canvas, stitched valances, gilt beads at the ends of the ridge.
     const strips=clockmaker?9:x===24.5?11:z<6?7:13
-    const reach=d*.5+.22
+    const reach=d*.5+(clockmaker?-.04:.22)
+    const canvasWidth=clockmaker?w-.18:w+.42
     const rise=clockmaker?.57:x===24.5?.39:z<6?.78:.5
     const tilt=Math.atan2(rise,reach)
     const length=hypot(reach,rise)
     for(const side of [-1,1]){
       for(let i=0;i<strips;i++){
-        const span=(w+.42)/strips
+        const span=canvasWidth/strips
         const u=x+span*(i-(strips-1)*.5),color=colors[i%2]
         box(u,h+rise*.5,z+side*reach*.5,span+.003,.079,length,color,0,0,side*tilt)
         box(u+span*.47,h+rise*.5+.05,z+side*reach*.5,.025,.026,length,color===ivory?gold:dark,0,0,side*tilt)
@@ -278,21 +291,30 @@ export function town(scene:T.Scene,district:District) {
         add('ball',u,h-.18,z+side*reach,span,.355,.075,color)
         add('ball',u,h-.356,z+side*reach,.066,.117,.07,gold)
       }
-      const u=x+side*(w*.5+.2)
+      const u=x+side*(canvasWidth*.5-.01)
       add('ball',u,h+rise+.01,z,.19,.19,.19,gold)
     }
-    box(x,h+rise+.029,z,w+.47,.091,.091,gold)
-    if(clockmaker)clock(x,h+rise*.54+.09,z+reach*.46,.99,tilt-PI/2)
+    box(x,h+rise+.029,z,canvasWidth,.091,.091,gold)
+    if(clockmaker)clock(x,h+rise*.54+.09,z+reach*.46,.81,tilt-PI/2)
     for(const side of [-1,1]){
       const edge=x+side*w*.462
-      post(edge,h-.45,z+d*.492,.055,.83,honey)
-      add('bulb',edge,h-.727,z+d*.507,.195,.292,.195,amber)
-      for(const y of [.186,.718])box(edge,y,z,.055,.071,d+.083,gold)
+      post(edge,h-.45,z+d*.5-.1,.055,.83,honey)
+      add('bulb',edge,h-.727,z+d*.5-.1,.195,.292,.195,amber)
+      for(const y of [.186,.718])box(edge,y,z,.055,.071,d-.003,gold)
     }
     const fruit=[0xf56237,0x88a83c,0xf6be40,0x9659a6]
     for(const side of [-1,1])for(let i=-1;i<=1;i++){
       const u=x+i*w*.305,v=z+side*d*.32
       box(u,.996,v,w*.283,.15,d*.31,0x542e24)
+      if(clockmaker){
+        if(i===0)clock(u,1.29,v,.48,-PI/4)
+        else for(const offset of [-.29,0,.29]){
+          const a=u+offset
+          add('bulb',a,1.24,v,.23,.34,.23,i<0?0x42bbbc:amber)
+          post(a,1.43,v,.063,.12,gold)
+        }
+        continue
+      }
       for(let j=0;j<6;j++){
         const r=min(.226,w*.074)
         add('ball',u+(j%3-1)*r,1.13+rand()*.079,v+(j<3?-.1:.1),r,r*.95,r,fruit[(index+i+1)%4])
@@ -485,6 +507,14 @@ export function town(scene:T.Scene,district:District) {
       float sparkle=smoothstep(2.06,3.,a+b+shimmer);
       diffuseColor.rgb*=.94+.13*a+.08*b+.057*shimmer;
       diffuseColor.rgb+=vec3(.29,.58,.58)*sparkle;
+      // The raised span casts its shadow toward the far bank. Golden
+      // reflections break into streaks under the low lanterns.
+      float bank=abs(p.x)-${(w/2).toFixed(1)};
+      float shade=1.-smoothstep(1.93,2.37,abs(p.y-.74)+.032*b);
+      diffuseColor.rgb*=1.-.57*shade;
+      float glint=abs(mod(bank+2.+.15*b,4.)-2.);
+      float halo=(1.-smoothstep(.05,1.,glint))*(1.-smoothstep(.1,1.52,abs(abs(p.y)-2.14)));
+      diffuseColor.rgb+=vec3(.77,.32,.082)*halo*(.13+.45*smoothstep(.81,1.,shimmer));
     `)
   }
   animate.push(t=>{tide.value=t})
@@ -493,27 +523,70 @@ export function town(scene:T.Scene,district:District) {
   root.add(canal)
   cleanup.push(()=>{canal.material.dispose();canal.geometry.dispose()})
   box(w/2,-1.06,d/2,w,2.08,d,slate)
-  for(const x of [0,w]){
-    const sign=x?1:-1
-    const z=d/2
-    box(x+sign*4,-.22,z,8,.39,4.15,honey)
-    for(let i=0;i<20;i++)box(x+sign*(.2+i*.4),-.025,z,.381,.053,4.1,i%2?honey:oak)
-    for(const s of [-1,1]){
-      const v=z+s*2.02
-      box(x+sign*4,.48,v,8,.18,.17,oak)
-      for(let j=1;j<=7;j++)post(x+sign*j,.06,v,.19,1.36,dark)
-      box(x,1.53,v,.87,3.06,.92,slate)
-      for(const y of [.19,.5,2.4,2.99])box(x,y,v,1.05,.147,1.05,cap)
-      add('peak',x,3.72,v,1.53,1.44,1.53,copper)
-      add('ball',x,4.47,v,.28,.28,.28,gold)
-      lamp(x-sign*.62,v,1.89)
+  function bridge(x:number,sign:number){
+    const z=d/2, at=(distance:number)=>x+sign*distance
+    // Keep the arch beneath the road. Only the far parapet carries a
+    // high lantern so the walking lane stays open in the overhead view.
+    box(at(4),-.17,z,8,.224,4.28,dark)
+    const timbers=[0xa86340,0xb4724d,0x98583b,0xae6741,0x99553a]
+    for(let i=0;i<24;i++){
+      const u=at((i+.5)/3)
+      box(u,-.043,z,.322,.082,4.18,timbers[(i*3)%timbers.length])
+      for(const side of [-1,1])post(u,.002,z+side*1.52,.055,.009,iron)
     }
-    for(let i=0;i<17;i++){
-      const a=PI*(i+.5)/17
-      box(x,2.21+1.62*sin(a),z+1.93*cos(a),.75,.48,.37,i%2?brick:cap,0,0,PI*.5-a)
+    box(at(.074),.004,z,.148,.013,4.1,iron)
+    box(at(.074),.012,z,.031,.007,4,gold)
+    for(const side of [-1,1]){
+      const v=z+side*2.1
+      box(at(4),-.29,v,8,.24,.21,blue)
+      box(at(4),-.227,v+side*.11,8,.038,.026,gold)
+      box(at(4),.037,v,8,.104,.23,iron)
+      box(at(4),.58,v,8,.106,.14,copper)
+      box(at(4),.644,v,8,.035,.073,gold)
+      box(at(4),.004,z+side*1.79,8,.018,.17,oak)
+      box(at(4),.016,z+side*1.79,8,.009,.034,gold)
+      for(let bay=0;bay<8;bay+=4){
+        for(let k=0;k<12;k++){
+          const t=(k+.5)/12
+          const y=-.43-1.1*(2*t-1)**2
+          const slope=sign*1.1*(1-2*t)
+          box(at(bay+t*4),y,v,hypot(1,slope)*.35,.245,.29,k%2?slate:brick,Math.atan(slope))
+        }
+      }
+      for(let j=0;j<=8;j++){
+        const u=at(j)
+        if(j%4===0){
+          box(u,-.82,v,.52,2.12,.6,slate)
+          for(const y of [-1.15,-.47,.15])box(u,y,v,.59,.105,.66,cap)
+          const h=j===0&&side<0?1.85:.79
+          post(u,h/2,v,.275,h,blue)
+          for(const y of [.32,h-.16])post(u,y,v,.416,.073,gold)
+          add('bulb',u,h+.038,v,.391,.449,.391,0xffd778)
+          post(u,h+.23,v,.444,.055,gold)
+          add('peak',u,h+.39,v,.568,.286,.568,copper)
+          add('ball',u,h+.55,v,.142,.142,.142,gold)
+        }else{
+          post(u,.36,v,.116,.72,blue)
+          post(u,.65,v,.178,.086,gold)
+          add('ball',u,.726,v,.145,.145,.145,ivory)
+        }
+        if(j<8)for(const q of [-1,1]){
+          box(at(j+.5),.318,v,.98,.05,.071,blue,q*.47)
+        }
+      }
     }
-    box(x,3.89,z,.91,.63,.53,gold)
+    // Flush brass and enamel arrows point away from the square on either bank.
+    for(const center of [1.35,3.64,5.93]){
+      for(const side of [-1,1]){
+        const angle=-sign*side*.62
+        box(at(center),.006,z+side*.204,.094,.014,.59,iron,0,angle)
+        add('pane',at(center),.016,z+side*.204,.052,.008,.52,0xffda84,0,angle)
+      }
+      box(at(center-.31),.009,z,.145,.018,.145,gold,0,PI/4)
+    }
   }
+  bridge(0,-1)
+  bridge(w,1)
   for(const z of [0,d]){
     box(w/2,.27,z,w,.56,.39,brick)
     box(w/2,.587,z,w,.088,.5,cap)
@@ -525,8 +598,8 @@ export function town(scene:T.Scene,district:District) {
     }
   }
   for(const x of [0,w])for(const side of [-1,1]){
-    const length=d/2-2
-    const z=d/2+side*(2+length/2)
+    const length=d/2-2.39
+    const z=d/2+side*(2.39+length/2)
     box(x,.31,z,.37,.62,length,brick)
     box(x,.66,z,.52,.135,length,cap)
   }

@@ -1,6 +1,6 @@
 import type { Game } from './game'
 import { rooms } from './rooms'
-import { districtNames, stairs } from './district'
+import { bridgeExit, districtNames, marketId, post, stairs } from './district'
 import { preferences } from './settings'
 import './map.css'
 
@@ -8,6 +8,8 @@ import './map.css'
 // the simulation, so nothing needs to track the WebGL camera or poll the DOM.
 function objective({data, room, town, enemies}:Game) {
   if (town) {
+    if (data.street && (data.street.x<0 || data.street.x>town.width))return 'Keep walking across the bridge to '+room.name+'.'
+    if (town.owl && !data.bought.length) return 'Trade gears with the owl. Cross either bridge to '+room.name+'.'
     if (!data.fountains?.includes(town.id)) return 'Wake the fountain in the square to open a shortcut.'
     return data.fountains.length > 1 ? 'Use the fountain to travel. Either bridge leads to the roofs.' :
       'Wake a second fountain to travel between districts.'
@@ -17,7 +19,8 @@ function objective({data, room, town, enemies}:Game) {
   if (room.scene === 'boss') return enemies[0].hp ? 'Dodge the charge. Strike when the shield opens.' : 'Follow the ringing to Sunday Garden.'
   if (room.nell) return 'Find Nell beneath the trees.'
   if (data.room >= 8) return 'Read the message at the top. Both exits lead back.'
-  return 'Follow Nell’s letters to ' + rooms[data.room + 1].name + '.'
+  const firstMarket=data.room===0&&!data.seen.includes(marketId)
+  return 'Follow Nell’s letters to ' + (firstMarket?districtNames[marketId]:rooms[data.room + 1].name) + '.'
 }
 
 const glyph = {
@@ -59,7 +62,7 @@ function landmark(x:number,y:number,key:keyof typeof glyph,label:string,active=f
 
 // The parapet is the solid line. Gaps stay open underneath the dotted jumps.
 function rooftops({room, data, player, enemies, plates}:Game) {
-  const {platforms, door, notes, gate, owl, nell} = room
+  const {platforms, door, notes, gate, nell} = room
   const top = Math.max(...platforms.map(s=>s.y))
   const rise = Math.min(36, 166 / Math.max(1,top))
   const x = (u:number)=>110 + u * 1060 / room.width
@@ -96,7 +99,6 @@ function rooftops({room, data, player, enemies, plates}:Game) {
   }
   if(districtNames[data.room])site(stairs,0,'stairs',districtNames[data.room])
   if(door)site(door[0],door[1],'door',rooms[door[2]].name)
-  if(owl)site(owl,0,'shop','Shop')
   if(nell)site(nell,0,'cake','Nell')
   if(sealed)site(enemies[0].x,0,'boss','Warden')
   for(const [u,v] of notes)site(u,v,data.room===9?'cake':'letter',data.room===8?'Carving':data.room===9?'Cakes':'Letter')
@@ -108,15 +110,21 @@ function rooftops({room, data, player, enemies, plates}:Game) {
 }
 
 function streets({town, data}:Game) {
-  const {width,depth,blocks,id} = town!
+  const {width,depth,blocks,id,owl} = town!
   const pos=data.street!
-  const x=(u:number)=>205+870*u/width, y=(v:number)=>36+380*v/depth
+  const x=(u:number)=>240+800*u/width, y=(v:number)=>36+380*v/depth
   let drawing=`<g class="district">
-    <rect class="quay" x="205" y="36" width="870" height="380" rx="30"/>
-    <path class="street" d="M160 226H1120M640 140V312"/>
+    <rect class="quay" x="240" y="36" width="800" height="380" rx="30"/>
+    <path class="street" d="M${x(-bridgeExit)} 226H${x(width+bridgeExit)}M640 140V312"/>
     <circle class="street" cx="640" cy="226" r="86"/>
     <circle class="basin" cx="640" cy="226" r="52"/>
   </g>`
+  for(const side of [-1,1]){
+    const edge=x(side<0?0:width), span=x(bridgeExit)-x(0)
+    drawing+=`<g transform="translate(${edge} 226) scale(${side} 1)">
+      <path class="stem" d="M0-20H${span}M0 20H${span}"/>
+      <path class="exit" d="M${span+4}-10l11 10-11 10"/></g>`
+  }
   for(const b of blocks) {
     if(b.kind==='fountain')continue
     const w=x(b.w)-x(0),h=y(b.d)-y(0)
@@ -138,10 +146,8 @@ function streets({town, data}:Game) {
     }
     drawing+=landmark(a,h,key,label,key==='fountain'&&data.fountains?.includes(id))
   }
-  site(0,11,'stairs','Roofs')
-  site(width,11,'stairs','Roofs')
-  site(7.5,7.6,'shop','Shop')
-  site(26,7,'letter','Post')
+  if(owl)site(owl.x,owl.z,'shop','Shop')
+  site(post.x,post.z,'letter','Post')
   site(16,11,'fountain','Fountain')
   return drawing+marker(px,py,Math.sin(pos.heading)<0?-1:1)
 }
@@ -162,15 +168,14 @@ function world({data, town}:Game) {
     const known=data.seen.includes(i), u=x(i), v=220
     if(i)paths+=`<path class="${known?'walk':'jump'}" d="M${x(i-1)} ${v}H${u}"/>`
     stop(u,v,known||data.seen.includes(i-1)?name:'',!town&&data.room===i,known,i===7?'bell':undefined)
-    if(!known)continue
-    if(door) {
+    if(known&&door) {
       const branch=door[2]
       paths+=`<path class="branch" d="M${u} ${v}V186Q${u} 178 ${u+6} 172L${u+58} 120Q${u+64} 114 ${u+64} 106V86"/>`
       stop(u+64,86,rooms[branch].name,data.room===branch,data.seen.includes(branch),'door')
     }
-    if(districtNames[i]) {
+    if(districtNames[i]&&(known||i===marketId&&data.seen.includes(i-1))) {
       paths+=`<path class="branch" d="M${u} ${v}v22M${u} 277V376"/>`
-      stop(u,376,districtNames[i],town?.id===i,true,data.fountains?.includes(i)?'fountain':'stairs')
+      stop(u,376,districtNames[i],town?.id===i,known,data.fountains?.includes(i)?'fountain':'stairs')
     }
   }
   return paths+stops+pip

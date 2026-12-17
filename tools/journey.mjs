@@ -206,8 +206,8 @@ async function play(film) {
     for (let i = 0; i < 750 && clock.mode === 'load'; i++) await new Promise(r => setTimeout(r, 20))
     check(clock.mode === 'play' && clock.game.data.room === id, 'Expected room ' + id)
     entered = ticks
-    cut = film && !visits.includes(clock.game.room.name) && cuts[id]
-    visits.push(clock.game.room.name)
+    cut = film && !visits.includes(clock.game.name) && (clock.game.town ? [0, 48] : cuts[id])
+    visits.push(clock.game.name)
     // Let the CSS curtain clear, without spending a frame of gameplay.
     await new Promise(r => setTimeout(r, 400))
   }
@@ -247,23 +247,33 @@ async function play(film) {
     for (let i = 0; i < 350 && clock.mode === 'play'; i++) await step(dir > 0 ? 'KeyD' : 'KeyA')
     await enter(next)
   }
+  async function visitMarket() {
+    const { town, data } = clock.game
+    check(town?.id === 1 && town.name === 'Lantern Market', 'Missing market arrival')
+    check(data.street.x === 2.6 && data.street.z === 11, 'Wrong market entrance')
+    await capture('market-arrival')
+    for (let n = 0; n < 100 && data.street.x < 7.45; n++) await step('KeyD')
+    check(clock.game.prompt.includes('Trade with the owl'), 'Missing owl prompt')
+    await step('KeyE')
+    check(clock.mode === 'shop', 'Shop did not open')
+    await capture('shop')
+    const balance = data.coins
+    document.querySelector('.shop-stock button').click()
+    check(data.bought.includes(0) && data.hp === 6 && data.coins === balance - 60, 'Heart Bell purchase failed')
+    close('shop')
+    await exit(1, -1)
+    check(data.street.x <= -6.5, 'Exited before crossing the left bridge')
+    check(!clock.game.town && clock.game.name === 'Lantern Roofs', 'Expected Lantern Roofs')
+    check(Math.abs(clock.game.player.x - 2.85) < .01, 'Wrong roof landing')
+  }
   async function traverse() {
     const { room, data } = clock.game
+    check(!clock.game.town && room.owl === undefined, 'Expected a roof without a merchant')
     const id = data.room, roofs = room.platforms
     for (let i = 0; i < roofs.length; i++) {
       const roof = roofs[i]
       if (i) await cross(roofs[i - 1], roof)
       const here = x => x >= roof.x && x <= roof.x + roof.w
-      if (room.owl && here(room.owl)) {
-        await move(room.owl, 0)
-        await step('KeyE')
-        check(clock.mode === 'shop', 'Shop did not open')
-        await capture('shop')
-        const buttons = document.querySelectorAll('.shop-stock button')
-        buttons[0].click()
-        check(data.bought.includes(0) && data.hp === 6, 'Heart Bell purchase failed')
-        close('shop')
-      }
       for (const [x, y, line] of room.notes) {
         if (!here(x) || notes.includes(line)) continue
         await move(x - Math.min(1.15, x - roof.x - .5), y)
@@ -303,14 +313,7 @@ async function play(film) {
   for (let i = 0; i < 6; i++) {
     await traverse()
     await exit(i + 1)
-    if(i===0){
-      check(clock.game.town?.id===1,'Missing market arrival')
-      await capture('market-arrival')
-      for(let n=0;n<12;n++)await step('KeyA')
-      await step('KeyE')
-      await enter(1)
-      check(!clock.game.town,'Expected shop roof')
-    }
+    if(i===0)await visitMarket()
   }
   const { enemies: [boss], player: p } = clock.game
   let warned = false
@@ -370,6 +373,7 @@ try {
   assert.deepEqual(report.seen, [0, 8, 1, 2, 3, 9, 4, 5, 6, 7])
   assert.deepEqual(report.dashes, [2, 4, 5])
   assert.deepEqual(report.gates, [2, 4])
+  assert.deepEqual(report.bought, [0])
   assert.equal(report.notes.length, 8)
   assert.equal(report.gears, 150)
   assert.ok(report.defeated.includes('6:0'))

@@ -10,7 +10,6 @@ export type Room = {
   notes: [number, number, string][]
   gate?: [number, number, number]
   door?: [number, number, number]
-  owl?: number
   nell?: number
 }
 
@@ -36,7 +35,7 @@ export const rooms: Room[] = [
     door: [20, 3.5, 8],
   },
   {
-    name: 'Lantern Market', scene: 'market', width: 44, owl: 8,
+    name: 'Lantern Roofs', scene: 'market', width: 44,
     // Cross the shop roofs, then land on a wide roof to face the first crow.
     platforms: [
       roof(0, 11.5), roof(13.75, 18, 1.5), roof(21, 23.75, 1.5),

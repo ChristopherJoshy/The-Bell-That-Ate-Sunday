@@ -54,7 +54,6 @@ const types = {
   Crow: entity(13, 'Crow', '#D05362', 66, 68),
   Note: entity(14, 'Note', '#FFBA80', 26, 42, text),
   Door: entity(15, 'Door', '#A7A0F7', 72, 138, target),
-  Owl: entity(16, 'Owl', '#FFA775', 94, 118),
   Nell: entity(17, 'Nell', '#FD8172', 72, 94),
   PlateA: entity(18, 'PlateA', '#35F1ED', 114, 12),
   PlateB: entity(19, 'PlateB', '#35F1ED', 114, 12),
@@ -111,7 +110,6 @@ function level(room: Room, i: number) {
     add('Gate', room.gate[2], 0)
   }
   if (room.door) add('Door', ...room.door)
-  if (room.owl !== undefined) add('Owl', room.owl, 0)
   if (room.nell !== undefined) add('Nell', room.nell, 0)
   if (room.scene === 'boss') add('Warden', 15, 0)
   if (i === 0) add('Start', 3, 0)
@@ -189,9 +187,9 @@ function review(input: typeof project): Room[] {
           ok(e.fieldInstances.find(f => f.defUid === target.uid)?.__value === room.door![2], label)
           room.door = [x,y,room.door![2]]
           break
-        case 'Owl': case 'Nell':
+        case 'Nell':
           ok(y === 0, label)
-          room[e.__identifier === 'Owl' ? 'owl' : 'nell'] = x
+          room.nell = x
           break
         case 'PlateA': case 'PlateB': case 'Gate':
           ok(y === 0, label)

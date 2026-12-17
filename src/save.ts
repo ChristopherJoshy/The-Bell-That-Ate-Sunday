@@ -1,4 +1,4 @@
-import {district,districtNames,walkable,type StreetPosition} from './district'
+import {district,districtNames,hasFloor,type StreetPosition} from './district'
 
 export type Save = {
   room: number
@@ -34,7 +34,7 @@ function valid(s: Save) {
     Array.isArray(s.gates) && s.gates.every(count) && typeof s.ended === 'boolean' &&
     (s.fountains===undefined||Array.isArray(s.fountains)&&s.fountains.every(i=>count(i)&&districtNames[i]&&s.seen.includes(i))) &&
     (s.street===undefined||!!s.street&&!!districtNames[s.room]&&Number.isFinite(s.street.heading)&&
-      Number.isFinite(s.street.x)&&Number.isFinite(s.street.z)&&walkable(district(s.room),s.street.x,s.street.z)) &&
+      Number.isFinite(s.street.x)&&Number.isFinite(s.street.z)&&hasFloor(district(s.room),s.street.x,s.street.z)) &&
     !!s.memory && Object.getPrototypeOf(s.memory) === Object.prototype &&
     Object.values(s.memory).every(Number.isFinite)
 }
@@ -127,7 +127,9 @@ function write(data: Save, restart: boolean) {
 
 export async function load(): Promise<Save | null> {
   await writes
-  return access()
+  const data=await access()
+  if(data?.fountains)data.fountains=[...new Set(data.fountains)]
+  return data
 }
 
 export async function save(data: Save): Promise<void> { return write(data, false) }

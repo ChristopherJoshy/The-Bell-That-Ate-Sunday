@@ -2,8 +2,8 @@ import { belfries } from './belfries'
 import { distance } from './distance'
 import { tunnel } from './tunnels'
 import { town as buildTown } from './town'
-import { districtNames, stairs } from './district'
-import { clockshop } from './clockshop'
+import { bridgeCameraInset, districtNames, post as mailbox, stairs } from './district'
+import { streetClock } from './clockshop'
 import { roofs } from './roofs'
 import { canal } from './water'
 import { orchard } from './orchard'
@@ -121,7 +121,6 @@ export class View {
     const keys=[backdrop,'gear','swallow','watch','crystal','plant','wall',
       'deep-wall','chimney','parapet','corbel','brass',
       ...(room.door||room.gate?['gatehouse','cavern']:[]),
-      ...(room.owl?['lamp','chest','vial']:[]),
       ...(game.data.room===9?['cake']:[]), ...(deep?['deep-plant']:[])]
     const [model,imgs,bell,arch,lamp,post]=await Promise.all([hero,Promise.all(keys.map(texture)),sunday,portalModel,lampModel,
       room.notes.length&&game.data.room!==8?loadPost():undefined])
@@ -145,7 +144,12 @@ export class View {
       this.beforeDraw.push(t=>tree.update(t,preferences.motion))
       this.cleanup.push(tree.dispose)
     }
-    if(room.owl||game.data.room===9)this.stall()
+    if(room.scene==='market'){
+      const clock=streetClock(this.scene,8.22)
+      this.beforeDraw.push(t=>clock.update(preferences.motion?t:0))
+      this.cleanup.push(clock.dispose)
+    }
+    if(game.data.room===9)this.birthdayShelf()
     if(deep){
       const water=canal(this.scene,room.width)
       this.beforeDraw.push((t,_,__,y)=>water.update(preferences.motion?t:0,p,y))
@@ -162,17 +166,24 @@ export class View {
   private street(model:T.Group,post:T.Group){
     const game=this.game, town=game.town!, pos=game.data.street!
     const district=buildTown(this.scene,town)
-    const pip=createPip(model.clone()), owl=character('owl')
-    const letter=letterPost(post,26,0,false)
-    letter.root.position.z=7
-    owl.root.position.set(7.5,0,9.27)
-    this.scene.add(pip.root,owl.root,letter.root)
-    this.cleanup.push(district.dispose,pip.dispose,owl.dispose)
+    const pip=createPip(model.clone())
+    const letter=letterPost(post,mailbox.x,0,false)
+    letter.root.position.z=mailbox.z
+    this.scene.add(pip.root,letter.root)
+    this.cleanup.push(district.dispose,pip.dispose)
+    if(town.owl){
+      const {x,z}=town.owl
+      const owl=character('owl')
+      owl.root.position.set(x,0,z)
+      this.scene.add(owl.root)
+      this.cleanup.push(owl.dispose)
+      this.beforeDraw.push(t=>owl.update(t,pos.x-x,Math.hypot(pos.x-x,pos.z-z)<2.5,preferences.motion))
+    }
     const shadow=this.artPlane('radial',0,.025,0,2.05,1.18,.78,0x1e1322)
     shadow.rotation.x=-Math.PI/2
     const wake=this.halo(16,.045,11,8,0x3ffbff,.36)
     wake.rotation.x=-Math.PI/2
-    this.cx=clamp(pos.x,7,town.width-7)
+    this.cx=clamp(pos.x,bridgeCameraInset,town.width-bridgeCameraInset)
     this.cy=clamp(pos.z,5,town.depth-5)
     this.beforeDraw.push((t,dt)=>{
       const {x,z,heading}=pos
@@ -180,8 +191,7 @@ export class View {
       pip.root.position.set(x,0,z)
       pip.pose(t,game.walkingSpeed,0,true,0,1,0,0,preferences.motion,heading)
       shadow.position.set(x,.025,z)
-      owl.update(t,x-7.5,Math.hypot(x-7.5,z-9)<2.5,preferences.motion)
-      letter.update?.(dt,1-T.MathUtils.smoothstep(Math.hypot(x-26,z-7),1,3),preferences.motion)
+      letter.update?.(dt,1-T.MathUtils.smoothstep(Math.hypot(x-mailbox.x,z-mailbox.z),1,3),preferences.motion)
       wake.visible=!!game.data.fountains?.includes(town.id)
     })
   }
@@ -381,7 +391,6 @@ export class View {
       }
     }
     if(room.door)fixture(room.door[0],room.door[1]+1.44,-1.1,true)
-    if(room.owl)fixture(room.owl-1.61,2.04,-.84)
     if(data.room===9)fixture(25.55,6.93,-1.08)
     if(room.nell)fixture(room.nell-.54,1.49,-.73)
     // A fixed count avoids compiling shaders when lights turn on and off.
@@ -450,12 +459,9 @@ export class View {
     this.cleanup.push(()=>{rail.geometry.dispose();rail.material.dispose();cloth.dispose();silk.dispose()})
   }
 
-  private stall(){
-    const {room}=this.game
-    const market=!!room.owl
-    const [cx,y]=market?[room.owl!,0]:room.notes[0]
-    const width=market?4.94:2.93
-    const top=market?3.17:2.86
+  private birthdayShelf(){
+    const [cx,y]=this.game.room.notes[0]
+    const width=2.93, top=2.86
     const beam=new T.BoxGeometry()
     const wood=new T.MeshStandardMaterial({color:0x5b3126,roughness:.8})
     const brass=new T.MeshStandardMaterial({color:0xe4a753,roughness:.38,metalness:.51})
@@ -471,47 +477,19 @@ export class View {
       board(x,top*.5,-2.44,.16,top,.2)
       for(const h of [.11,top-.08,top*.68])board(x,h,-2.44,.23,.16,.28,true)
     }
-    const crossbar=market?-2.98:-2.42
+    const crossbar=-2.42
     board(0,top,crossbar,width,.15,.28)
     board(0,top+.09,crossbar,width+.045,.034,.32,true)
-    if(market){
-      const workshop=clockshop(this.scene,cx)
-      this.beforeDraw.push(t=>workshop.update(preferences.motion?t:0))
-      this.cleanup.push(workshop.dispose)
-      const cloth=new T.PlaneGeometry(width,1,132,16)
-      const vertices=cloth.getAttribute('position')
-      const colors=[]
-      for(let i=0;i<vertices.count;i++){
-        const a=(vertices.getX(i)/width+.5)*22*Math.PI
-        const v=.5-vertices.getY(i)
-        vertices.setXYZ(i,vertices.getX(i),top+.34-v*(.7+.13*sin(a*.5)**2),-2.79+v*1.23+.046*cos(a))
-        const edge=v>.975||v>.84&&v<.89||v<.05
-        const tint=edge?0xf8cf76:sin(a/2)>0?0xc63626:0x821c31
-        colors.push(...new T.Color(tint).multiplyScalar(.92+.12*cos(a)).toArray())
-      }
-      cloth.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-      cloth.computeVertexNormals()
-      const silk=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide})
-      const awning=new T.Mesh(cloth,silk)
-      awning.position.x=cx
-      awning.castShadow=awning.receiveShadow=true
-      this.scene.add(awning)
-      this.artPlane('lamp',cx-1.61,2.14,-1.73,.51,1.14)
-      this.artPlane('chest',cx+1.49,1.122,-1.643,.975,.91)
-      this.artPlane('vial',cx-1.425,1.106,-1.651,.532,.799)
-      this.cleanup.push(()=>{cloth.dispose();silk.dispose()})
-    }else{
-      // A birthday for every year Nell spent inside the clock.
-      for(const [n,h] of [[4,.43],[3,1.58]]){
-        board(0,h,-2.29,width,.12,.57)
-        board(0,h,-1.98,width,.048,.045,true)
-        for(let i=0;i<n;i++){
-          const x=cx+(i-(n-1)*.5)*.635
-          const cake=this.artPlane('cake',x,y+h+.39,-2.15,.536,.66)
-          cake.castShadow=true
-          const wick=this.halo(x,y+h+.68,-2.07,.52,0xffac42,.63)
-          this.beforeDraw.push(t=>{wick.material.opacity=preferences.motion?.7+.12*sin(t*7+i):.6})
-        }
+    // A birthday for every year Nell spent inside the clock.
+    for(const [n,h] of [[4,.43],[3,1.58]]){
+      board(0,h,-2.29,width,.12,.57)
+      board(0,h,-1.98,width,.048,.045,true)
+      for(let i=0;i<n;i++){
+        const x=cx+(i-(n-1)*.5)*.635
+        const cake=this.artPlane('cake',x,y+h+.39,-2.15,.536,.66)
+        cake.castShadow=true
+        const wick=this.halo(x,y+h+.68,-2.07,.52,0xffac42,.63)
+        this.beforeDraw.push(t=>{wick.material.opacity=preferences.motion?.7+.12*sin(t*7+i):.6})
       }
     }
     this.cleanup.push(()=>{beam.dispose();wood.dispose();brass.dispose()})
@@ -628,9 +606,9 @@ export class View {
         haze.material.opacity=.16+.23*near+(preferences.motion?.04*sin(t*2):0)
       })
     }
-    for(const [key,x] of [['owl',room.owl],['nell',room.nell]] as const){
-      if(x===undefined)continue
-      const npc=character(key)
+    if(room.nell!==undefined){
+      const x=room.nell
+      const npc=character('nell')
       npc.root.position.set(x,0,-.98)
       this.scene.add(npc.root)
       this.cleanup.push(npc.dispose)
@@ -838,7 +816,7 @@ export class View {
     const follow=preferences.motion
     if(town){
       const pos=data.street!
-      this.cx=damp(this.cx,clamp(pos.x,7,town.width-7),12,dt)
+      this.cx=damp(this.cx,clamp(pos.x,bridgeCameraInset,town.width-bridgeCameraInset),12,dt)
       this.cy=damp(this.cy,clamp(pos.z,5,town.depth-5),12,dt)
     }else{
       // Look in the direction of sustained travel. Releasing movement

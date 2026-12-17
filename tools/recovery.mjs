@@ -118,6 +118,21 @@ try{
   }),name)
   assert.deepEqual(keys,['current'])
   report.slotsAfterRestart=keys
+  // Older saves could place Pip inside the owl. Keep upgrades and move to the aisle.
+  await page.keyboard.press('Escape')
+  await page.locator('#quit').click()
+  await page.locator('#new').waitFor()
+  const legacy={...first,street:{x:7.5,z:9.27,heading:0},bought:[0],fountains:[0,1,0]}
+  await page.evaluate(async data=>(await import('/src/save.ts')).save(data),legacy)
+  await reload()
+  await page.locator('#continue').click()
+  await page.locator('body.playing #game canvas').waitFor()
+  assert.equal(await page.locator('#room').textContent(),'Lantern Market')
+  assert.deepEqual(await load(),{...legacy,street:{...legacy.street,z:11},fountains:[0,1]})
+  await page.keyboard.press('e')
+  await page.locator('.shop').waitFor()
+  assert.equal(await page.locator('.shop').count(),1)
+  report.legacyMarketRestored=true
   assert.deepEqual(errors,[])
   await writeFile(dir+'/report.json',JSON.stringify(report,null,2)+'\n')
   console.log('IndexedDB and local backup recovery, interrupted Continue, migration and restart passed.')

@@ -77,7 +77,6 @@ it('keeps every saved gear index and every interaction on a reachable route', ()
     }
     for (const [x, y] of room.crows) expect(floorAt(x, y)).toBe(true)
     if (room.door) expect(floorAt(room.door[0], room.door[1])).toBe(true)
-    if (room.owl) expect(floorAt(room.owl, 0)).toBe(true)
     if (room.nell) expect(floorAt(room.nell, 0)).toBe(true)
     if (room.gate) {
       const [a, b, gate] = room.gate
